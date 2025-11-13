@@ -1,0 +1,1528 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Диспансеризация и профилактический осмотр | Интерактивный урок ОБЖ</title>
+    <style>
+        :root {
+            --primary: #005bbb;
+            --accent: #ffb703;
+            --success: #06d6a0;
+            --danger: #e63946;
+            --background: #f8f9fa;
+            --text: #333333;
+            --secondary: #6c757d;
+            --touch-target: 44px;
+            --card-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        /* Базовые стили (mobile-first) */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            line-height: 1.5;
+            color: var(--text);
+            background-color: var(--background);
+            padding: 0;
+            margin: 0;
+            font-size: 16px; /* Минимальный размер для читабельности на мобильных */
+        }
+
+        .container {
+            max-width: 100%;
+            padding: 0 15px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background-color: var(--primary);
+            color: white;
+            padding: 15px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .header-content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo {
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+
+        .title {
+            text-align: center;
+            font-size: 1.5rem;
+        }
+
+        /* Прогресс-бар */
+        .progress-container {
+            margin: 20px 0;
+        }
+
+        .progress-bar {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 8px;
+        }
+
+        .progress-step {
+            display: flex;
+            align-items: center;
+            padding: 12px 8px;
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: var(--card-shadow);
+            min-height: var(--touch-target);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .progress-step.active {
+            border-left: 4px solid var(--primary);
+            background-color: rgba(0, 91, 187, 0.05);
+        }
+
+        .progress-step.completed {
+            border-left: 4px solid var(--success);
+        }
+
+        .step-number {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background-color: var(--secondary);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 10px;
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+
+        .progress-step.active .step-number {
+            background-color: var(--primary);
+        }
+
+        .progress-step.completed .step-number {
+            background-color: var(--success);
+        }
+
+        .step-name {
+            font-weight: 500;
+        }
+
+        /* Контент этапов */
+        .stage-container {
+            display: none;
+            margin-bottom: 20px;
+        }
+
+        .stage-container.active {
+            display: block;
+        }
+
+        .card {
+            background-color: white;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: var(--card-shadow);
+            margin-bottom: 15px;
+        }
+
+        h2 {
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+            color: var(--primary);
+        }
+
+        h3 {
+            font-size: 1.3rem;
+            margin: 15px 0 10px;
+        }
+
+        p, li {
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+
+        ul, ol {
+            padding-left: 20px;
+            margin-bottom: 15px;
+        }
+
+        /* Таблицы с адаптацией для мобильных */
+        .responsive-table {
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            margin-bottom: 15px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            display: block;
+            font-size: 14px;
+        }
+
+        thead {
+            display: none;
+        }
+
+        tr {
+            display: block;
+            margin-bottom: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+
+        td {
+            display: block;
+            text-align: right;
+            padding: 10px 8px;
+            border-bottom: 1px solid #eee;
+        }
+
+        td:before {
+            content: attr(data-label);
+            float: left;
+            font-weight: bold;
+        }
+
+        /* Задания */
+        .tasks-header {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            margin-bottom: 15px;
+            gap: 10px;
+        }
+
+        .timer-container {
+            background-color: var(--primary);
+            color: white;
+            padding: 10px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .timer {
+            font-size: 1.5rem;
+        }
+
+        .task-container {
+            background-color: white;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: var(--card-shadow);
+            margin-bottom: 15px;
+        }
+
+        .task-question {
+            font-weight: 500;
+            margin-bottom: 15px;
+        }
+
+        /* Опции для заданий */
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+        }
+
+        .option {
+            padding: 18px 15px;
+            background-color: var(--background);
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            min-height: 52px;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+        }
+
+        .option:hover {
+            background-color: #e9ecef;
+        }
+
+        .option.selected {
+            background-color: rgba(0, 91, 187, 0.1);
+            border-color: var(--primary);
+        }
+
+        .option.correct {
+            background-color: rgba(6, 214, 160, 0.1);
+            border-color: var(--success);
+        }
+
+        .option.incorrect {
+            background-color: rgba(230, 57, 70, 0.1);
+            border-color: var(--danger);
+        }
+
+        /* Специальные задания для мобильных */
+        .matching-container-mobile {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .matching-pair {
+            padding: 15px;
+            background-color: var(--background);
+            border-radius: 8px;
+        }
+
+        .matching-question {
+            font-weight: 500;
+            margin-bottom: 10px;
+        }
+
+        .matching-select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 16px;
+            background-color: white;
+        }
+
+        .ordering-container-mobile {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .ordering-item-mobile {
+            display: flex;
+            align-items: center;
+            padding: 12px 15px;
+            background-color: var(--background);
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            gap: 10px;
+        }
+
+        .ordering-number {
+            width: 30px;
+            height: 30px;
+            background-color: var(--secondary);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+
+        .ordering-text {
+            flex-grow: 1;
+        }
+
+        .ordering-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .ordering-btn {
+            width: 30px;
+            height: 30px;
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .ordering-btn:disabled {
+            background-color: #ccc;
+            cursor: not-allowed;
+        }
+
+        .blank-input {
+            width: 120px;
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 16px;
+            min-height: 44px;
+            display: inline-block;
+            margin: 0 5px;
+        }
+
+        .classification-container {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 15px;
+        }
+
+        .category {
+            padding: 15px;
+            background-color: var(--background);
+            border-radius: 8px;
+            min-height: 200px;
+        }
+
+        .category-title {
+            font-weight: 500;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+
+        .classification-item {
+            padding: 12px 15px;
+            background-color: white;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            min-height: 44px;
+            font-size: 16px;
+        }
+
+        /* Визуальные карточки (Quizlet-стиль) */
+        .flashcards-container-mobile {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .flashcard-mobile {
+            width: 100%;
+            min-height: 200px;
+            padding: 20px;
+            background: var(--background);
+            border: 1px solid var(--secondary);
+            border-radius: 8px;
+            text-align: center;
+            font-size: 16px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .flip-btn {
+            min-height: 44px;
+            padding: 12px 20px;
+            font-size: 16px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 4px;
+            margin-top: 20px;
+            cursor: pointer;
+        }
+
+        .flashcard-navigation {
+            display: flex;
+            justify-content: space-between;
+            width: 100%;
+        }
+
+        .prev-btn, .next-btn {
+            min-height: 44px;
+            padding: 12px 20px;
+            font-size: 16px;
+            background: var(--secondary);
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .prev-btn:disabled, .next-btn:disabled {
+            background-color: #ccc;
+            cursor: not-allowed;
+        }
+
+        /* Навигация */
+        .navigation {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin: 20px 0;
+        }
+
+        .btn-nav {
+            min-height: 44px;
+            padding: 12px 20px;
+            font-size: 16px;
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+        }
+
+        .btn-nav:disabled {
+            background-color: var(--secondary);
+            cursor: not-allowed;
+        }
+
+        .btn-nav.secondary {
+            background-color: var(--secondary);
+        }
+
+        .btn-nav.accent {
+            background-color: var(--accent);
+            color: var(--text);
+        }
+
+        /* Результаты */
+        .results-container {
+            text-align: center;
+            padding: 20px;
+        }
+
+        .score {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--primary);
+            margin: 15px 0;
+        }
+
+        .retry-btn {
+            min-height: 44px;
+            padding: 12px 20px;
+            font-size: 16px;
+            background-color: var(--accent);
+            color: var(--text);
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-top: 15px;
+            width: 100%;
+        }
+
+        /* Для десктопа */
+        @media (min-width: 769px) {
+            .container {
+                max-width: 900px;
+            }
+
+            .header-content {
+                flex-direction: row;
+                justify-content: space-between;
+            }
+
+            .title {
+                text-align: left;
+                font-size: 2rem;
+            }
+
+            .progress-bar {
+                grid-template-columns: repeat(4, 1fr);
+            }
+
+            .progress-step {
+                flex-direction: column;
+                text-align: center;
+                padding: 15px 10px;
+            }
+
+            .step-number {
+                margin-right: 0;
+                margin-bottom: 8px;
+            }
+
+            .tasks-header {
+                flex-direction: row;
+                justify-content: space-between;
+                align-items: center;
+            }
+
+            .options-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .blank-input {
+                width: 200px;
+            }
+
+            .classification-container {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .flashcards-container-mobile {
+                flex-direction: row;
+                flex-wrap: wrap;
+            }
+
+            .flashcard-mobile {
+                width: 45%;
+            }
+
+            .navigation {
+                flex-direction: row;
+            }
+
+            .btn-nav {
+                width: auto;
+            }
+
+            h2 {
+                font-size: 2rem;
+            }
+
+            h3 {
+                font-size: 1.5rem;
+            }
+
+            p, li {
+                font-size: 18px;
+            }
+
+            table {
+                display: table;
+                min-width: auto;
+            }
+
+            thead {
+                display: table-header-group;
+            }
+
+            tr {
+                display: table-row;
+            }
+
+            td {
+                display: table-cell;
+                text-align: left;
+                padding: 10px;
+                border: 1px solid #ddd;
+            }
+
+            td:before {
+                content: none;
+            }
+        }
+
+        /* Дополнительная оптимизация для очень маленьких экранов */
+        @media (max-width: 480px) {
+            .container {
+                padding: 0 10px;
+            }
+
+            .card {
+                padding: 16px;
+            }
+
+            .task-container {
+                padding: 16px;
+            }
+
+            .option {
+                padding: 15px 12px;
+            }
+
+            .timer-container {
+                position: static;
+                margin: 10px auto;
+                width: fit-content;
+            }
+        }
+
+        /* Ориентация лэндскейп для мобильных */
+        @media (max-width: 768px) and (orientation: landscape) {
+            .header {
+                padding: 10px 15px;
+            }
+
+            .progress-bar {
+                grid-template-columns: repeat(4, 1fr);
+            }
+
+            .progress-step .step-name {
+                display: none;
+            }
+        }
+
+        /* Поддержка reduced-motion */
+        @media (prefers-reduced-motion: reduce) {
+            * {
+                transition: none !important;
+                animation: none !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">ОБЖ 11 класс</div>
+                <h1 class="title">Диспансеризация и профилактический медицинский осмотр</h1>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- Прогресс-бар -->
+        <div class="progress-container">
+            <div class="progress-bar">
+                <div class="progress-step active" data-stage="1">
+                    <div class="step-number">1</div>
+                    <div class="step-name">Введение</div>
+                </div>
+                <div class="progress-step" data-stage="2">
+                    <div class="step-number">2</div>
+                    <div class="step-name">Основы и правила</div>
+                </div>
+                <div class="progress-step" data-stage="3">
+                    <div class="step-number">3</div>
+                    <div class="step-name">Этапы обследования</div>
+                </div>
+                <div class="progress-step" data-stage="4">
+                    <div class="step-number">4</div>
+                    <div class="step-name">Заключение</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Этап 1: Введение -->
+        <div class="stage-container active" id="stage-1">
+            <div class="card">
+                <h2>Почему это важно для вас?</h2>
+                <p>Многие привыкли считать, что если ничего не болит, то человек полностью здоров. Однако многие серьезные заболевания, такие как болезни сердца и сосудов, онкология и сахарный диабет, развиваются незаметно.</p>
+                <p><strong>Диспансеризация</strong> — это комплекс мер, который позволяет выявить предпосылки и первые признаки этих болезней на ранней стадии и начать своевременное лечение.</p>
+                <p><strong>Цель:</strong> Сокращение продолжительности жизни и увеличение числа проблем со здоровьем в зрелом возрасте.</p>
+            </div>
+
+            <div class="navigation">
+                <button class="btn-nav" onclick="nextStage()">Далее</button>
+            </div>
+        </div>
+
+        <!-- Этап 2: Основы и правила -->
+        <div class="stage-container" id="stage-2">
+            <div class="card">
+                <h2>Основы и правила прохождения</h2>
+                
+                <div class="responsive-table">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Критерий</th>
+                                <th>Описание</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td data-label="Критерий"><strong>Где пройти</strong></td>
+                                <td data-label="Описание">Бесплатно в медицинской организации, где вы получаете первичную помощь (поликлиника по месту жительства)</td>
+                            </tr>
+                            <tr>
+                                <td data-label="Критерий"><strong>Возраст 18–39 лет</strong></td>
+                                <td data-label="Описание">Диспансеризация проводится <strong>один раз в три года</strong></td>
+                            </tr>
+                            <tr>
+                                <td data-label="Критерий"><strong>С 40 лет</strong></td>
+                                <td data-label="Описание">Обследование становится <strong>ежегодным</strong></td>
+                            </tr>
+                            <tr>
+                                <td data-label="Критерий"><strong>Обязательность</strong></td>
+                                <td data-label="Описание">Пациенту назначается обследование, даже если он не испытывает недомогания</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <h3>Ваше право как будущего работника:</h3>
+                <p>Закон позволяет отпроситься с работы для прохождения диспансеризации. Пропущенные дни оформляются как рабочие.</p>
+            </div>
+
+            <div class="navigation">
+                <button class="btn-nav secondary" onclick="prevStage()">Назад</button>
+                <button class="btn-nav" onclick="nextStage()">Далее</button>
+            </div>
+        </div>
+
+        <!-- Этап 3: Этапы обследования -->
+        <div class="stage-container" id="stage-3">
+            <div class="card">
+                <h2>Этапы обследования</h2>
+                <p>Первый этап диспансеризации обычно занимает 1–3 дня (за два визита).</p>
+                
+                <div class="responsive-table">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Категория обследования</th>
+                                <th>Что включает в себя</th>
+                                <th>Цель</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td data-label="Категория обследования"><strong>Опрос и измерения</strong></td>
+                                <td data-label="Что включает в себя">
+                                    1. <strong>Анкетирование:</strong> Выяснение наследственности и признаков заболеваний.<br>
+                                    2. Измерение роста, веса, окружности талии (расчет <strong>Индекса Массы Тела</strong>).<br>
+                                    3. Измерение артериального и внутриглазного давления.
+                                </td>
+                                <td data-label="Цель">Выявление факторов риска и предрасположенности к болезням (например, глаукоме).</td>
+                            </tr>
+                            <tr>
+                                <td data-label="Категория обследования"><strong>Базовые анализы</strong></td>
+                                <td data-label="Что включает в себя">Определение уровня <strong>холестерина</strong> и <strong>глюкозы</strong> в крови.</td>
+                                <td data-label="Цель">Скрининг на высокий риск развития сердечно-сосудистых заболеваний и сахарного диабета.</td>
+                            </tr>
+                            <tr>
+                                <td data-label="Категория обследования"><strong>Скрининги</strong></td>
+                                <td data-label="Что включает в себя"><strong>Флюорография</strong> легких (проводится раз в два года). <strong>ЭКГ</strong> (с 35 лет).</td>
+                                <td data-label="Цель">Общая оценка состояния легких и сердца.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <p><em>Примечание:</em> Объем исследований для вашего возраста будет минимальным, а специфические онкоскрининги (например, на рак шейки матки или ПСА) включаются только с 40-45 лет.</p>
+            </div>
+
+            <div class="tasks-header">
+                <h3>Проверьте свои знания</h3>
+                <div class="timer-container">
+                    <span>⏱️</span>
+                    <div class="timer" id="timer">10:00</div>
+                </div>
+            </div>
+
+            <!-- Задание 1: Одиночный выбор -->
+            <div class="task-container" data-task-id="1">
+                <div class="task-question">1. Как часто проводится диспансеризация для лиц в возрасте 18-39 лет?</div>
+                <div class="options-grid">
+                    <div class="option" data-option="0">Ежегодно</div>
+                    <div class="option" data-option="1">Один раз в три года</div>
+                    <div class="option" data-option="2">Только при наличии жалоб</div>
+                    <div class="option" data-option="3">По желанию пациента</div>
+                </div>
+            </div>
+
+            <!-- Задание 2: Множественный выбор -->
+            <div class="task-container" data-task-id="2">
+                <div class="task-question">2. Какие обследования обычно входят в первый этап диспансеризации? (Выберите все верные варианты)</div>
+                <div class="options-grid">
+                    <div class="option" data-option="0">Анкетирование</div>
+                    <div class="option" data-option="1">Измерение артериального давления</div>
+                    <div class="option" data-option="2">Анализ уровня холестерина</div>
+                    <div class="option" data-option="3">МРТ головного мозга</div>
+                </div>
+            </div>
+
+            <!-- Задание 3: Сопоставление для мобильных -->
+            <div class="task-container" data-task-id="3">
+                <div class="task-question">3. Установите соответствие между обследованием и его целью:</div>
+                <div class="matching-container-mobile">
+                    <div class="matching-pair">
+                        <div class="matching-question">Измерение артериального давления</div>
+                        <select class="matching-select" data-task-id="3" data-pair="0">
+                            <option value="">-- Выберите соответствие --</option>
+                            <option value="0">Выявление риска сердечно-сосудистых заболеваний</option>
+                            <option value="1">Скрининг на сахарный диабет</option>
+                            <option value="2">Обследование легких</option>
+                        </select>
+                    </div>
+                    <div class="matching-pair">
+                        <div class="matching-question">Анализ уровня глюкозы</div>
+                        <select class="matching-select" data-task-id="3" data-pair="1">
+                            <option value="">-- Выберите соответствие --</option>
+                            <option value="0">Выявление риска сердечно-сосудистых заболеваний</option>
+                            <option value="1">Скрининг на сахарный диабет</option>
+                            <option value="2">Обследование легких</option>
+                        </select>
+                    </div>
+                    <div class="matching-pair">
+                        <div class="matching-question">Флюорография</div>
+                        <select class="matching-select" data-task-id="3" data-pair="2">
+                            <option value="">-- Выберите соответствие --</option>
+                            <option value="0">Выявление риска сердечно-сосудистых заболеваний</option>
+                            <option value="1">Скрининг на сахарный диабет</option>
+                            <option value="2">Обследование легких</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Задание 4: Упорядочивание для мобильных -->
+            <div class="task-container" data-task-id="4">
+                <div class="task-question">4. Расставьте этапы диспансеризации в правильном порядке:</div>
+                <div class="ordering-container-mobile">
+                    <div class="ordering-item-mobile" data-item="0">
+                        <div class="ordering-number">1</div>
+                        <div class="ordering-text">Консультация врача-терапевта</div>
+                        <div class="ordering-buttons">
+                            <button class="ordering-btn up-btn" disabled>↑</button>
+                            <button class="ordering-btn down-btn">↓</button>
+                        </div>
+                    </div>
+                    <div class="ordering-item-mobile" data-item="1">
+                        <div class="ordering-number">2</div>
+                        <div class="ordering-text">Анкетирование и опрос</div>
+                        <div class="ordering-buttons">
+                            <button class="ordering-btn up-btn">↑</button>
+                            <button class="ordering-btn down-btn">↓</button>
+                        </div>
+                    </div>
+                    <div class="ordering-item-mobile" data-item="2">
+                        <div class="ordering-number">3</div>
+                        <div class="ordering-text">Сдача анализов</div>
+                        <div class="ordering-buttons">
+                            <button class="ordering-btn up-btn">↑</button>
+                            <button class="ordering-btn down-btn">↓</button>
+                        </div>
+                    </div>
+                    <div class="ordering-item-mobile" data-item="3">
+                        <div class="ordering-number">4</div>
+                        <div class="ordering-text">Инструментальные обследования</div>
+                        <div class="ordering-buttons">
+                            <button class="ordering-btn up-btn">↑</button>
+                            <button class="ordering-btn down-btn" disabled>↓</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Задание 5: Заполнение пропусков -->
+            <div class="task-container" data-task-id="5">
+                <div class="task-question">5. Заполните пропуски: Диспансеризация проводится __________ в поликлинике по __________. Для лиц старше 40 лет обследование становится __________.</div>
+                <p>
+                    Диспансеризация проводится <input type="text" class="blank-input" data-blank="0" placeholder="введите слово"> в поликлинике по <input type="text" class="blank-input" data-blank="1" placeholder="введите слово">. Для лиц старше 40 лет обследование становится <input type="text" class="blank-input" data-blank="2" placeholder="введите слово">.
+                </p>
+            </div>
+
+            <!-- Задание 6: Визуальные карточки (Quizlet-стиль) -->
+            <div class="task-container" data-task-id="6">
+                <div class="task-question">6. Изучите карточки и проверьте знания:</div>
+                <div class="flashcards-container-mobile">
+                    <div class="flashcard-mobile" data-card-id="0" style="display: flex;">
+                        <div class="flashcard-front">
+                            <p>Что такое диспансеризация?</p>
+                            <button class="flip-btn">Перевернуть</button>
+                        </div>
+                        <div class="flashcard-back" style="display: none;">
+                            <p>Комплекс медицинских обследований, проводимых для раннего выявления заболеваний и факторов риска их развития.</p>
+                            <button class="flip-btn">Вернуться</button>
+                        </div>
+                    </div>
+                    <div class="flashcard-mobile" data-card-id="1" style="display: none;">
+                        <div class="flashcard-front">
+                            <p>С какого возраста диспансеризация становится ежегодной?</p>
+                            <button class="flip-btn">Перевернуть</button>
+                        </div>
+                        <div class="flashcard-back" style="display: none;">
+                            <p>С 40 лет.</p>
+                            <button class="flip-btn">Вернуться</button>
+                        </div>
+                    </div>
+                    <div class="flashcard-navigation">
+                        <button class="prev-btn" disabled>← Предыдущая</button>
+                        <button class="next-btn">Следующая →</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="navigation">
+                <button class="btn-nav secondary" onclick="prevStage()">Назад</button>
+                <button class="btn-nav accent" id="checkTasksBtn" onclick="checkTasks()">Проверить ответы</button>
+                <button class="btn-nav" onclick="nextStage()" id="nextStageBtn" style="display: none;">Далее</button>
+            </div>
+        </div>
+
+        <!-- Этап 4: Заключение -->
+        <div class="stage-container" id="stage-4">
+            <div class="card">
+                <h2>Заключительный этап и результат</h2>
+                
+                <ol>
+                    <li><strong>Консультация врача:</strong> По итогам первого этапа врач-терапевт подводит итоги, сообщает о выявленных факторах риска (например, о последствиях курения или избыточной массы тела) и проводит профилактическое консультирование.</li>
+                    <li><strong>Группа здоровья:</strong> По результатам обследования определяется ваша <strong>группа здоровья</strong>.</li>
+                    <li><strong>Второй этап:</strong> Если выявлены отклонения от нормы, вам предложат пройти <strong>Второй этап</strong>, который включает дополнительные исследования и консультации узкопрофильных специалистов.</li>
+                </ol>
+
+                <h3>Главный вывод:</h3>
+                <p>Ответственность за своё здоровье начинается с бережного отношения к самому себе. Своевременное обследование позволяет решить любую проблему вовремя и без последствий.</p>
+            </div>
+
+            <div class="results-container" id="resultsContainer" style="display: none;">
+                <h2>Результаты проверки знаний</h2>
+                <div class="score" id="score">0/30</div>
+                <p id="resultMessage"></p>
+                <button class="retry-btn" onclick="retryTasks()">Попробовать снова</button>
+            </div>
+
+            <div class="navigation">
+                <button class="btn-nav secondary" onclick="prevStage()">Назад</button>
+                <button class="btn-nav" onclick="showResults()">Посмотреть результаты</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        'use strict';
+
+        // Глобальные переменные с мобильной оптимизацией
+        let currentStage = 1;
+        let maxCompletedStage = 1;
+        let timerValue = 600; // 10 минут в секундах
+        let timerInterval = null;
+        let taskResults = {};
+        let playerScore = 0;
+        let lessonInitialized = false;
+        let tasksCompleted = false;
+        let tasksChecked = false;
+        let isMobileDevice = window.innerWidth <= 768 || navigator.maxTouchPoints > 0;
+        let lessonStorageKey = 'dispanProgress';
+
+        // Правильные ответы для заданий
+        const correctAnswers = {
+            1: [1], // Одиночный выбор
+            2: [0, 1, 2], // Множественный выбор
+            3: { // Сопоставление
+                0: 0, // Артериальное давление -> Сердечно-сосудистые заболевания
+                1: 1, // Глюкоза -> Сахарный диабет
+                2: 2  // Флюорография -> Легкие
+            },
+            4: [1, 2, 3, 0], // Упорядочивание: Анкетирование, Анализы, Обследования, Консультация
+            5: { // Заполнение пропусков
+                0: ["бесплатно"],
+                1: ["месту жительства", "проживания"],
+                2: ["ежегодным", "ежегодной"]
+            }
+        };
+
+        // Инициализация урока
+        function initializeLesson() {
+            if (lessonInitialized) return;
+            
+            detectMobileFeatures();
+            loadProgress();
+            initializeMobileEventListeners();
+            initializeMobileOptimizedTasks();
+            showCurrentStage();
+            updateProgressBar();
+            setupTouchInteractions();
+            
+            // Запуск таймера
+            startTimer();
+            
+            lessonInitialized = true;
+        }
+
+        function detectMobileFeatures() {
+            return isMobileDevice;
+        }
+
+        function loadProgress() {
+            const savedData = localStorage.getItem(lessonStorageKey);
+            if (savedData) {
+                try {
+                    const progress = JSON.parse(savedData);
+                    currentStage = progress.currentStage || 1;
+                    maxCompletedStage = progress.maxCompletedStage || 1;
+                    taskResults = progress.taskResults || {};
+                    playerScore = progress.playerScore || 0;
+                } catch (e) {
+                    console.error('Ошибка загрузки прогресса:', e);
+                }
+            }
+        }
+
+        function saveProgress() {
+            const progress = {
+                currentStage,
+                maxCompletedStage,
+                taskResults,
+                playerScore
+            };
+            localStorage.setItem(lessonStorageKey, JSON.stringify(progress));
+        }
+
+        function initializeMobileEventListeners() {
+            // Обработчики для одиночного и множественного выбора
+            document.querySelectorAll('.option').forEach(option => {
+                option.addEventListener('click', function() {
+                    const taskContainer = this.closest('.task-container');
+                    const taskId = parseInt(taskContainer.dataset.taskId);
+                    
+                    if (taskId === 1) { // Одиночный выбор
+                        taskContainer.querySelectorAll('.option').forEach(opt => {
+                            opt.classList.remove('selected');
+                        });
+                        this.classList.add('selected');
+                        taskResults[taskId] = [parseInt(this.dataset.option)];
+                    } else if (taskId === 2) { // Множественный выбор
+                        this.classList.toggle('selected');
+                        
+                        const selectedOptions = [];
+                        taskContainer.querySelectorAll('.option.selected').forEach(opt => {
+                            selectedOptions.push(parseInt(opt.dataset.option));
+                        });
+                        taskResults[taskId] = selectedOptions;
+                    }
+                    
+                    saveProgress();
+                });
+            });
+            
+            // Обработчики для сопоставления (мобильная версия)
+            document.querySelectorAll('.matching-select').forEach(select => {
+                select.addEventListener('change', function() {
+                    const taskId = parseInt(this.dataset.taskId);
+                    const pairId = parseInt(this.dataset.pair);
+                    
+                    if (!taskResults[taskId]) {
+                        taskResults[taskId] = {};
+                    }
+                    
+                    taskResults[taskId][pairId] = parseInt(this.value);
+                    saveProgress();
+                });
+            });
+            
+            // Обработчики для заполнения пропусков
+            document.querySelectorAll('.blank-input').forEach(input => {
+                input.addEventListener('input', function() {
+                    const taskId = parseInt(this.closest('.task-container').dataset.taskId);
+                    const blankId = parseInt(this.dataset.blank);
+                    
+                    if (!taskResults[taskId]) {
+                        taskResults[taskId] = {};
+                    }
+                    
+                    taskResults[taskId][blankId] = this.value.trim().toLowerCase();
+                    saveProgress();
+                });
+                
+                // Оптимизация для мобильных устройств
+                input.setAttribute('autocorrect', 'off');
+                input.setAttribute('autocapitalize', 'none');
+                input.setAttribute('spellcheck', 'false');
+            });
+            
+            // Обработчики для навигации по прогресс-бару
+            document.querySelectorAll('.progress-step').forEach(step => {
+                step.addEventListener('click', function() {
+                    const stage = parseInt(this.dataset.stage);
+                    if (stage <= maxCompletedStage) {
+                        goToStage(stage);
+                    }
+                });
+            });
+        }
+
+        function initializeMobileOptimizedTasks() {
+            // Инициализация упорядочивания для мобильных
+            initializeMobileOrdering();
+            
+            // Инициализация визуальных карточек
+            initializeFlashcards();
+        }
+
+        function initializeMobileOrdering() {
+            document.querySelectorAll('.ordering-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const itemElement = this.closest('.ordering-item-mobile');
+                    const container = itemElement.parentElement;
+                    const items = Array.from(container.children);
+                    const currentIndex = items.indexOf(itemElement);
+                    
+                    if (this.classList.contains('up-btn') && currentIndex > 0) {
+                        container.insertBefore(itemElement, items[currentIndex - 1]);
+                    } else if (this.classList.contains('down-btn') && currentIndex < items.length - 1) {
+                        container.insertBefore(items[currentIndex + 1], itemElement);
+                    }
+                    
+                    updateOrderingNumbers(container);
+                    saveOrderingResult(container);
+                });
+            });
+            
+            // Сохранение начального порядка
+            const orderingContainer = document.querySelector('.ordering-container-mobile');
+            saveOrderingResult(orderingContainer);
+        }
+
+        function updateOrderingNumbers(container) {
+            Array.from(container.children).forEach((item, index) => {
+                item.querySelector('.ordering-number').textContent = index + 1;
+                
+                // Обновление состояния кнопок
+                const upBtn = item.querySelector('.up-btn');
+                const downBtn = item.querySelector('.down-btn');
+                
+                upBtn.disabled = index === 0;
+                downBtn.disabled = index === container.children.length - 1;
+            });
+        }
+
+        function saveOrderingResult(container) {
+            const taskId = parseInt(container.closest('.task-container').dataset.taskId);
+            const items = Array.from(container.children);
+            const order = items.map(item => parseInt(item.dataset.item));
+            
+            taskResults[taskId] = order;
+            saveProgress();
+        }
+
+        function initializeFlashcards() {
+            document.querySelectorAll('.flip-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const card = this.closest('.flashcard-mobile');
+                    const front = card.querySelector('.flashcard-front');
+                    const back = card.querySelector('.flashcard-back');
+                    front.style.display = front.style.display === 'none' ? 'flex' : 'none';
+                    back.style.display = back.style.display === 'none' ? 'flex' : 'none';
+                });
+            });
+
+            // Навигация по карточкам (карусель для мобильных)
+            const container = document.querySelector('.flashcards-container-mobile');
+            const cards = Array.from(container.querySelectorAll('.flashcard-mobile'));
+            let currentCardIndex = 0;
+
+            function showCard(index) {
+                cards.forEach((card, i) => {
+                    card.style.display = i === index ? 'flex' : 'none';
+                });
+                
+                // Обновление состояния кнопок навигации
+                const prevBtn = container.querySelector('.prev-btn');
+                const nextBtn = container.querySelector('.next-btn');
+                
+                prevBtn.disabled = index === 0;
+                nextBtn.disabled = index === cards.length - 1;
+            }
+
+            showCard(0); // Показать первую карточку
+
+            container.querySelector('.prev-btn').addEventListener('click', () => {
+                if (currentCardIndex > 0) {
+                    currentCardIndex--;
+                    showCard(currentCardIndex);
+                }
+            });
+
+            container.querySelector('.next-btn').addEventListener('click', () => {
+                if (currentCardIndex < cards.length - 1) {
+                    currentCardIndex++;
+                    showCard(currentCardIndex);
+                }
+            });
+        }
+
+        function setupTouchInteractions() {
+            // Добавляем touch-feedback для кнопок
+            document.querySelectorAll('.btn-nav, .option, .ordering-btn, .flip-btn, .retry-btn').forEach(btn => {
+                btn.addEventListener('touchstart', function() {
+                    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                        this.style.transform = 'scale(0.95)';
+                    }
+                });
+                
+                btn.addEventListener('touchend', function() {
+                    this.style.transform = 'scale(1)';
+                });
+            });
+        }
+
+        function showCurrentStage() {
+            document.querySelectorAll('.stage-container').forEach(stage => {
+                stage.classList.remove('active');
+            });
+            document.getElementById(`stage-${currentStage}`).classList.add('active');
+        }
+
+        function updateProgressBar() {
+            document.querySelectorAll('.progress-step').forEach(step => {
+                const stage = parseInt(step.dataset.stage);
+                step.classList.remove('active', 'completed');
+                
+                if (stage === currentStage) {
+                    step.classList.add('active');
+                } else if (stage < currentStage) {
+                    step.classList.add('completed');
+                }
+            });
+            
+            // Обновляем максимальный пройденный этап
+            if (currentStage > maxCompletedStage) {
+                maxCompletedStage = currentStage;
+                saveProgress();
+            }
+        }
+
+        function goToStage(stage) {
+            currentStage = stage;
+            showCurrentStage();
+            updateProgressBar();
+            saveProgress();
+        }
+
+        function nextStage() {
+            if (currentStage < 4) {
+                currentStage++;
+                goToStage(currentStage);
+            }
+        }
+
+        function prevStage() {
+            if (currentStage > 1) {
+                currentStage--;
+                goToStage(currentStage);
+            }
+        }
+
+        function startTimer() {
+            if (timerInterval) clearInterval(timerInterval);
+            
+            timerInterval = setInterval(() => {
+                timerValue--;
+                
+                const minutes = Math.floor(timerValue / 60);
+                const seconds = timerValue % 60;
+                document.getElementById('timer').textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+                
+                if (timerValue <= 0) {
+                    clearInterval(timerInterval);
+                    checkTasks();
+                }
+            }, 1000);
+        }
+
+        function checkTasks() {
+            if (tasksChecked) return;
+            
+            tasksChecked = true;
+            clearInterval(timerInterval);
+            
+            let totalScore = 0;
+            const maxScore = 30; // 6 заданий по 5 баллов
+            
+            // Проверка задания 1 (одиночный выбор)
+            const task1Result = taskResults[1] || [];
+            const task1Correct = arraysEqual(task1Result, correctAnswers[1]);
+            markTaskResult(1, task1Correct);
+            if (task1Correct) totalScore += 5;
+            
+            // Проверка задания 2 (множественный выбор)
+            const task2Result = taskResults[2] || [];
+            const task2Correct = arraysEqual(task2Result.sort(), correctAnswers[2].sort());
+            markTaskResult(2, task2Correct);
+            if (task2Correct) totalScore += 5;
+            
+            // Проверка задания 3 (сопоставление)
+            const task3Result = taskResults[3] || {};
+            let task3Correct = true;
+            for (const [pair, correct] of Object.entries(correctAnswers[3])) {
+                if (task3Result[pair] !== correct) {
+                    task3Correct = false;
+                    break;
+                }
+            }
+            markTaskResult(3, task3Correct);
+            if (task3Correct) totalScore += 5;
+            
+            // Проверка задания 4 (упорядочивание)
+            const task4Result = taskResults[4] || [];
+            const task4Correct = arraysEqual(task4Result, correctAnswers[4]);
+            markTaskResult(4, task4Correct);
+            if (task4Correct) totalScore += 5;
+            
+            // Проверка задания 5 (заполнение пропусков)
+            const task5Result = taskResults[5] || {};
+            let task5CorrectCount = 0;
+            for (const [blank, correctValues] of Object.entries(correctAnswers[5])) {
+                if (task5Result[blank] && correctValues.includes(task5Result[blank])) {
+                    task5CorrectCount++;
+                }
+            }
+            const task5Correct = task5CorrectCount === Object.keys(correctAnswers[5]).length;
+            markTaskResult(5, task5Correct);
+            if (task5Correct) totalScore += 5;
+            
+            // Задание 6 (визуальные карточки) не проверяем, так как оно обучающее
+            
+            playerScore = totalScore;
+            saveProgress();
+            
+            // Показываем кнопку "Далее"
+            document.getElementById('nextStageBtn').style.display = 'block';
+            document.getElementById('checkTasksBtn').style.display = 'none';
+            
+            tasksCompleted = true;
+        }
+
+        function markTaskResult(taskId, isCorrect) {
+            const taskContainer = document.querySelector(`.task-container[data-task-id="${taskId}"]`);
+            
+            if (taskId === 1 || taskId === 2) {
+                // Для одиночного и множественного выбора
+                const options = taskContainer.querySelectorAll('.option');
+                const correctAnswersList = correctAnswers[taskId];
+                
+                options.forEach(option => {
+                    const optionIndex = parseInt(option.dataset.option);
+                    
+                    if (correctAnswersList.includes(optionIndex)) {
+                        option.classList.add('correct');
+                    } else if (option.classList.contains('selected') && !correctAnswersList.includes(optionIndex)) {
+                        option.classList.add('incorrect');
+                    }
+                });
+            } else if (taskId === 3) {
+                // Для сопоставления
+                const selects = taskContainer.querySelectorAll('.matching-select');
+                selects.forEach(select => {
+                    const pairId = parseInt(select.dataset.pair);
+                    const selectedValue = parseInt(select.value);
+                    const correctValue = correctAnswers[3][pairId];
+                    
+                    if (selectedValue === correctValue) {
+                        select.style.borderColor = 'var(--success)';
+                    } else {
+                        select.style.borderColor = 'var(--danger)';
+                    }
+                });
+            } else if (taskId === 4) {
+                // Для упорядочивания
+                const items = taskContainer.querySelectorAll('.ordering-item-mobile');
+                const correctOrder = correctAnswers[4];
+                
+                items.forEach((item, index) => {
+                    const itemId = parseInt(item.dataset.item);
+                    if (itemId === correctOrder[index]) {
+                        item.style.borderColor = 'var(--success)';
+                    } else {
+                        item.style.borderColor = 'var(--danger)';
+                    }
+                });
+            } else if (taskId === 5) {
+                // Для заполнения пропусков
+                const inputs = taskContainer.querySelectorAll('.blank-input');
+                inputs.forEach(input => {
+                    const blankId = parseInt(input.dataset.blank);
+                    const userAnswer = input.value.trim().toLowerCase();
+                    const correctValues = correctAnswers[5][blankId];
+                    
+                    if (correctValues.includes(userAnswer)) {
+                        input.style.borderColor = 'var(--success)';
+                    } else {
+                        input.style.borderColor = 'var(--danger)';
+                    }
+                });
+            }
+        }
+
+        function arraysEqual(a, b) {
+            if (a === b) return true;
+            if (a == null || b == null) return false;
+            if (a.length !== b.length) return false;
+            
+            for (let i = 0; i < a.length; ++i) {
+                if (a[i] !== b[i]) return false;
+            }
+            return true;
+        }
+
+        function showResults() {
+            const resultsContainer = document.getElementById('resultsContainer');
+            const scoreElement = document.getElementById('score');
+            const resultMessage = document.getElementById('resultMessage');
+            
+            scoreElement.textContent = `${playerScore}/30`;
+            
+            if (playerScore >= 25) {
+                resultMessage.textContent = 'Отлично! Вы хорошо усвоили материал о диспансеризации.';
+            } else if (playerScore >= 15) {
+                resultMessage.textContent = 'Хорошо! Вы усвоили основные понятия о диспансеризации.';
+            } else {
+                resultMessage.textContent = 'Рекомендуется повторить материал о диспансеризации.';
+            }
+            
+            resultsContainer.style.display = 'block';
+        }
+
+        function retryTasks() {
+            // Сброс результатов
+            taskResults = {};
+            playerScore = 0;
+            tasksChecked = false;
+            tasksCompleted = false;
+            
+            // Сброс визуального оформления заданий
+            document.querySelectorAll('.option').forEach(option => {
+                option.classList.remove('selected', 'correct', 'incorrect');
+            });
+            
+            document.querySelectorAll('.matching-select').forEach(select => {
+                select.value = '';
+                select.style.borderColor = '';
+            });
+            
+            document.querySelectorAll('.ordering-item-mobile').forEach(item => {
+                item.style.borderColor = '';
+            });
+            
+            document.querySelectorAll('.blank-input').forEach(input => {
+                input.value = '';
+                input.style.borderColor = '';
+            });
+            
+            // Восстановление исходного порядка для упорядочивания
+            const orderingContainer = document.querySelector('.ordering-container-mobile');
+            const items = Array.from(orderingContainer.children);
+            const correctOrder = [0, 1, 2, 3]; // Исходный порядок
+            
+            correctOrder.forEach((itemId, index) => {
+                const item = items.find(el => parseInt(el.dataset.item) === itemId);
+                if (item) {
+                    orderingContainer.appendChild(item);
+                }
+            });
+            
+            updateOrderingNumbers(orderingContainer);
+            
+            // Показ кнопки проверки и скрытие кнопки "Далее"
+            document.getElementById('checkTasksBtn').style.display = 'block';
+            document.getElementById('nextStageBtn').style.display = 'none';
+            
+            // Скрытие результатов
+            document.getElementById('resultsContainer').style.display = 'none';
+            
+            // Перезапуск таймера
+            timerValue = 600;
+            startTimer();
+            
+            saveProgress();
+        }
+
+        // Инициализация при загрузке страницы
+        document.addEventListener('DOMContentLoaded', initializeLesson);
+    </script>
+</body>
+</html>
